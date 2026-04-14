@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tempo">
+<title>Tempo — Just train.</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;--green-mid:#0F6E56;
+  --black:#111110;--white:#FAFAF8;--gray-100:#F1EFE8;--gray-200:#D3D1C7;
+  --gray-400:#888780;--gray-600:#5F5E5A;--gray-700:#444441;
+  --amber:#EF9F27;--amber-light:#FAEEDA;--amber-dark:#633806;
+  --blue:#378ADD;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+  --red:#E24B4A;--red-light:#FCEBEB;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:20px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--black)}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;color:var(--black);font-size:16px;line-height:1.5}
+
+/* APP SHELL */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--white);max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--gray-100);padding:12px 16px 20px}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* STATUS BAR AREA */
+.status-area{background:var(--white);padding:14px 20px 8px;flex-shrink:0}
+
+/* TOP NAV */
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;background:var(--white);flex-shrink:0}
+.nav-brand{display:flex;flex-direction:column}
+.nav-logo{font-size:20px;font-weight:700;letter-spacing:-0.5px;color:var(--black);line-height:1}
+.nav-slogan{font-size:11px;color:var(--gray-400);letter-spacing:0.04em}
+.nav-title{font-size:18px;font-weight:700;color:var(--black);letter-spacing:-0.3px}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;cursor:pointer}
+.nav-right{display:flex;align-items:center;gap:10px}
+.week-badge{font-size:11px;background:var(--green-light);color:var(--green-dark);padding:4px 10px;border-radius:10px;font-weight:600}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;background:var(--white);border-top:1px solid var(--gray-200);padding:8px 0;padding-bottom:calc(8px + var(--safe-bottom));flex-shrink:0}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 0;opacity:0.4;transition:opacity 0.15s}
+.bnav-item.active{opacity:1}
+.bnav-label{font-size:10px;font-weight:500;color:var(--black)}
+.bnav-item.active .bnav-label{color:var(--green)}
+.bnav-icon svg{transition:stroke 0.15s}
+.bnav-item.active svg{stroke:var(--green) !important}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px}
+.card-dark{background:var(--black);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px}
+
+/* SECTION HEADER */
+.sec-head{font-size:11px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em;padding:10px 0 6px}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-card{background:var(--white);border-radius:var(--radius-md);padding:12px 14px}
+.stat-label{font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px}
+.stat-val{font-size:22px;font-weight:700;color:var(--black);letter-spacing:-0.5px;line-height:1}
+.stat-unit{font-size:11px;color:var(--gray-400);font-weight:400}
+.stat-delta{font-size:11px;margin-top:3px}
+.delta-up{color:var(--green-mid)}
+.delta-neu{color:var(--gray-400)}
+.delta-warn{color:var(--amber-dark)}
+
+/* AI COACH CARD */
+.coach-card{background:#0a1f19;border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px}
+.coach-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.coach-icon{width:28px;height:28px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.coach-title{font-size:12px;font-weight:600;color:#9FE1CB}
+.coach-sub{font-size:10px;color:#5DCAA5;margin-top:1px}
+.coach-text{font-size:13px;color:#E1F5EE;line-height:1.6}
+.coach-text strong{color:#9FE1CB;font-weight:600}
+.coach-actions{display:flex;gap:8px;margin-top:12px}
+.coach-btn{flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;text-align:center;font-family:inherit}
+.coach-btn-primary{background:var(--green);color:#fff}
+.coach-btn-secondary{background:#0F2E24;color:#9FE1CB}
+
+/* BAR CHART */
+.chart-card{background:var(--white);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px}
+.chart-title{font-size:12px;font-weight:600;color:var(--black);margin-bottom:10px}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:80px}
+.chart-bar{flex:1;border-radius:3px 3px 0 0;min-height:4px;cursor:pointer;transition:opacity 0.15s}
+.chart-bar:hover{opacity:0.75}
+.chart-labels{display:flex;gap:4px;margin-top:5px}
+.chart-lbl{flex:1;font-size:9px;color:var(--gray-400);text-align:center}
+.chart-legend{display:flex;gap:12px;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--gray-400)}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+
+/* ACTIVITY LIST */
+.act-item{background:var(--white);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:opacity 0.15s;active:opacity:0.7}
+.act-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-info{flex:1;min-width:0}
+.act-name{font-size:13px;font-weight:600;color:var(--black)}
+.act-meta{font-size:11px;color:var(--gray-400);margin-top:2px}
+.act-right{text-align:right;flex-shrink:0}
+.act-dist{font-size:14px;font-weight:700;color:var(--black)}
+.act-time{font-size:11px;color:var(--gray-400)}
+
+/* PLAN */
+.plan-item{background:var(--white);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.plan-item.today{border:2px solid var(--green)}
+.plan-item.done{opacity:0.5}
+.plan-date{width:38px;text-align:center;flex-shrink:0}
+.plan-dd{font-size:16px;font-weight:700;color:var(--black);line-height:1}
+.plan-dw{font-size:10px;color:var(--gray-400)}
+.plan-info{flex:1;min-width:0}
+.plan-name{font-size:13px;font-weight:600;color:var(--black)}
+.plan-detail{font-size:11px;color:var(--gray-400);margin-top:1px}
+.plan-badge{font-size:10px;padding:3px 8px;border-radius:8px;font-weight:600;flex-shrink:0}
+.badge-key{background:var(--green-light);color:var(--green-dark)}
+.badge-easy{background:var(--amber-light);color:var(--amber-dark)}
+.badge-rest{background:var(--gray-100);color:var(--gray-400)}
+.badge-ride{background:var(--blue-light);color:var(--blue-dark)}
+.badge-done{background:var(--gray-100);color:var(--gray-400)}
+
+/* INSIGHT CARDS */
+.insight{border-radius:var(--radius-md);padding:12px 14px;margin-bottom:8px}
+.insight-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+.insight-text{font-size:13px;line-height:1.5}
+.insight-text strong{font-weight:600}
+.ins-green{background:var(--green-light)}.ins-green .insight-tag{color:var(--green-dark)}.ins-green .insight-text{color:var(--green-mid)}
+.ins-amber{background:var(--amber-light)}.ins-amber .insight-tag{color:var(--amber-dark)}.ins-amber .insight-text{color:var(--amber-dark)}
+.ins-blue{background:var(--blue-light)}.ins-blue .insight-tag{color:var(--blue-dark)}.ins-blue .insight-text{color:var(--blue-dark)}
+
+/* LOAD BARS */
+.load-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.load-day{font-size:11px;color:var(--gray-400);width:26px;flex-shrink:0}
+.load-track{flex:1;height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden}
+.load-fill{height:100%;border-radius:4px;transition:width 0.4s}
+.load-num{font-size:11px;color:var(--gray-400);width:28px;text-align:right;flex-shrink:0}
+
+/* RINGS */
+.rings-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ring-card{background:var(--white);border-radius:var(--radius-md);padding:12px 8px;text-align:center}
+.ring-label{font-size:10px;color:var(--gray-400);margin-top:5px;font-weight:500}
+.ring-val{font-size:12px;font-weight:700;color:var(--black);margin-top:2px}
+
+/* PROFILE */
+.profile-hero{background:var(--black);padding:20px 16px 18px;margin:-12px -16px 12px;display:flex;align-items:center;gap:12px}
+.profile-avatar{width:56px;height:56px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0}
+.profile-name{font-size:17px;font-weight:700;color:var(--white)}
+.profile-meta{font-size:12px;color:var(--gray-400);margin-top:2px}
+.profile-streak{display:inline-block;font-size:10px;padding:3px 9px;border-radius:9px;background:#0a1f19;color:#9FE1CB;margin-top:6px;font-weight:600}
+.yr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.yr-card{background:var(--white);border-radius:10px;padding:10px 6px;text-align:center}
+.yr-val{font-size:16px;font-weight:700;color:var(--black)}
+.yr-lbl{font-size:9px;color:var(--gray-400);margin-top:2px}
+.setting-row{background:var(--white);border-radius:10px;padding:13px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.setting-label{font-size:13px;font-weight:500;color:var(--black)}
+.setting-val{font-size:12px;color:var(--gray-400)}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--green);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;transition:right 0.2s}
+.toggle.off{background:var(--gray-200)}
+.toggle.off::after{right:23px}
+
+/* LOG FORM */
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.04em}
+.form-input{width:100%;height:46px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0 14px;font-size:15px;background:var(--white);color:var(--black);outline:none;font-family:inherit;transition:border-color 0.15s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--green)}
+.form-select{width:100%;height:46px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0 14px;font-size:15px;background:var(--white);color:var(--black);outline:none;font-family:inherit;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.form-textarea{width:100%;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;background:var(--white);color:var(--black);outline:none;font-family:inherit;resize:none;transition:border-color 0.15s;-webkit-appearance:none}
+.form-textarea:focus{border-color:var(--green)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.submit-btn{width:100%;height:52px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-md);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px;transition:background 0.15s;letter-spacing:-0.2px}
+.submit-btn:active{background:var(--green-mid)}
+.submit-btn:disabled{background:var(--gray-200);color:var(--gray-400)}
+
+/* AI LOADING STATE */
+.ai-loading{background:#0a1f19;border-radius:var(--radius-md);padding:16px;text-align:center;display:none}
+.ai-loading.show{display:block}
+.ai-spinner{width:28px;height:28px;border:2px solid #1D9E75;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-loading-text{font-size:13px;color:#9FE1CB}
+
+/* SUCCESS STATE */
+.success-card{background:var(--green-light);border-radius:var(--radius-md);padding:16px;text-align:center;display:none;margin-bottom:10px}
+.success-card.show{display:block}
+.success-title{font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:4px}
+.success-sub{font-size:13px;color:var(--green-mid)}
+
+/* ONBOARDING */
+#onboarding{position:absolute;inset:0;background:var(--black);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+.onboard-logo{font-size:48px;font-weight:700;color:var(--white);letter-spacing:-2px;margin-bottom:6px}
+.onboard-slogan{font-size:16px;color:var(--green);margin-bottom:48px;letter-spacing:0.04em}
+.onboard-form{width:100%;max-width:320px}
+.onboard-input{width:100%;height:50px;border:1.5px solid #333;border-radius:var(--radius-sm);padding:0 16px;font-size:16px;background:#1a1a19;color:var(--white);outline:none;font-family:inherit;margin-bottom:10px;transition:border-color 0.15s}
+.onboard-input:focus{border-color:var(--green)}
+.onboard-input::placeholder{color:#555}
+.onboard-select{width:100%;height:50px;border:1.5px solid #333;border-radius:var(--radius-sm);padding:0 16px;font-size:16px;background:#1a1a19;color:var(--white);outline:none;font-family:inherit;margin-bottom:10px;-webkit-appearance:none}
+.onboard-btn{width:100%;height:52px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-md);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.onboard-skip{font-size:13px;color:#555;text-align:center;margin-top:16px;cursor:pointer}
+.onboard-skip:hover{color:var(--gray-400)}
+
+/* MODAL */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:50;display:none;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-height:80vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:700;color:var(--black);margin-bottom:14px}
+.modal-coach{background:#0a1f19;border-radius:var(--radius-md);padding:14px;margin-bottom:14px}
+.modal-close{width:100%;height:46px;background:var(--gray-100);color:var(--black);border:none;border-radius:var(--radius-md);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
+
+/* PB LIST */
+.pb-item{background:var(--white);border-radius:10px;padding:11px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.pb-icon{width:32px;height:32px;border-radius:8px;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pb-name{font-size:13px;font-weight:600;color:var(--black);flex:1}
+.pb-time{font-size:14px;font-weight:700;color:var(--black)}
+.pb-pace{font-size:11px;color:var(--gray-400)}
+
+/* UTILS */
+.divider{height:1px;background:var(--gray-200);margin:4px 0 12px}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="onboard-logo">Tempo</div>
+  <div class="onboard-slogan">Just train.</div>
+  <div class="onboard-form">
+    <input class="onboard-input" id="ob-name" placeholder="Your name" type="text">
+    <select class="onboard-select" id="ob-sport">
+      <option value="" disabled selected>Your main sport</option>
+      <option>Running</option>
+      <option>Cycling</option>
+      <option>Triathlon</option>
+      <option>Hiking</option>
+      <option>Swimming</option>
+    </select>
+    <input class="onboard-input" id="ob-goal" placeholder="Your main goal (e.g. run 10km)" type="text">
+    <button class="onboard-btn" onclick="completeOnboarding()">Let's go</button>
+    <div class="onboard-skip" onclick="completeOnboarding()">Skip for now</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- ── TODAY SCREEN ── -->
+  <div class="screen active" id="screen-today">
+    <div class="top-nav">
+      <div class="nav-brand">
+        <div class="nav-logo">Tempo</div>
+        <div class="nav-slogan">Just train.</div>
+      </div>
+      <div class="nav-avatar" id="avatar-today" onclick="showScreen('profile')">E</div>
+    </div>
+    <div class="scroll-area">
+
+      <div class="coach-card" id="today-coach">
+        <div class="coach-hd">
+          <div class="coach-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4h4l-3.2 2.4 1.2 3.8L7 9l-3.5 2.2 1.2-3.8L1.5 5h4z" fill="#fff"/></svg>
+          </div>
+          <div>
+            <div class="coach-title" id="coach-greeting">Monday review</div>
+            <div class="coach-sub">Your AI coach</div>
+          </div>
+        </div>
+        <div class="coach-text" id="coach-message">Log your first session and your AI coach will analyse it and tell you exactly what to do next.</div>
+        <div class="coach-actions">
+          <button class="coach-btn coach-btn-primary" onclick="showScreen('log')">Log a session</button>
+          <button class="coach-btn coach-btn-secondary" onclick="showLastCoaching()">Last debrief</button>
+        </div>
+      </div>
+
+      <div class="sec-head">This week</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Distance</div><div class="stat-val" id="stat-dist">0<span class="stat-unit">km</span></div><div class="stat-delta delta-neu" id="stat-dist-d">Start training</div></div>
+        <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-val" id="stat-sess">0</div><div class="stat-delta delta-neu" id="stat-sess-d">This week</div></div>
+        <div class="stat-card"><div class="stat-label">Time</div><div class="stat-val" id="stat-time">0<span class="stat-unit">min</span></div><div class="stat-delta delta-neu">Total</div></div>
+        <div class="stat-card"><div class="stat-label">Load score</div><div class="stat-val" id="stat-load">0<span class="stat-unit">/100</span></div><div class="stat-delta delta-neu" id="stat-load-d">Optimal zone</div></div>
+      </div>
+
+      <div class="sec-head">Activity this week</div>
+      <div class="chart-card">
+        <div class="chart-title">Daily distance (km)</div>
+        <div class="chart-bars" id="week-chart">
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+          <div class="chart-bar" style="height:5%;background:var(--gray-200)"></div>
+        </div>
+        <div class="chart-labels">
+          <div class="chart-lbl">M</div><div class="chart-lbl">T</div><div class="chart-lbl">W</div>
+          <div class="chart-lbl">T</div><div class="chart-lbl">F</div><div class="chart-lbl">S</div><div class="chart-lbl">S</div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Run</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Ride</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Hike</div>
+        </div>
+      </div>
+
+      <div class="sec-head">Up next</div>
+      <div id="next-session-today">
+        <div class="plan-item today">
+          <div class="plan-date"><div class="plan-dd" id="next-dd">—</div><div class="plan-dw">TODAY</div></div>
+          <div class="plan-info"><div class="plan-name">Add your first session</div><div class="plan-detail">Tap Log to get started</div></div>
+          <div class="plan-badge badge-key" onclick="showScreen('log')" style="cursor:pointer">Log</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="bottom-nav" id="bnav-today">
+      <div class="bnav-item active" onclick="showScreen('today')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#111110" stroke-width="1.5" stroke-linecap="round"><path d="M3 10l7-7 7 7"/><path d="M5 10v7h4v-3h2v3h4v-7"/></svg><span class="bnav-label">Today</span></div>
+      <div class="bnav-item" onclick="showScreen('log')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6M7 10h6"/></svg><span class="bnav-label" style="color:var(--gray-400)">Log</span></div>
+      <div class="bnav-item" onclick="showScreen('insights')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 3 4 2.5-4 2.5 2"/></svg><span class="bnav-label" style="color:var(--gray-400)">Insights</span></div>
+      <div class="bnav-item" onclick="showScreen('plan')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V2M13 4V2M3 9h14"/></svg><span class="bnav-label" style="color:var(--gray-400)">Plan</span></div>
+      <div class="bnav-item" onclick="showScreen('profile')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Me</span></div>
+    </div>
+  </div>
+
+  <!-- ── LOG SCREEN ── -->
+  <div class="screen" id="screen-log">
+    <div class="top-nav">
+      <div class="nav-title">Log session</div>
+      <div class="nav-right"></div>
+    </div>
+    <div class="scroll-area">
+
+      <div class="success-card" id="log-success">
+        <div class="success-title">Session saved.</div>
+        <div class="success-sub" id="success-sub">Your AI coach is analysing it now...</div>
+      </div>
+
+      <div class="ai-loading" id="ai-loading">
+        <div class="ai-spinner"></div>
+        <div class="ai-loading-text">Your AI coach is reading your session...</div>
+      </div>
+
+      <div id="log-form-wrap">
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">Sport</label>
+            <select class="form-select" id="log-sport">
+              <option value="" disabled selected>Choose sport</option>
+              <option>Running</option><option>Cycling</option><option>Hiking</option>
+              <option>Swimming</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" type="date" id="log-date">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Duration (mins)</label>
+              <input class="form-input" type="number" id="log-duration" placeholder="45" min="1" max="600">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Distance (km)</label>
+              <input class="form-input" type="number" id="log-distance" placeholder="8.2" step="0.1">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Avg HR (bpm)</label>
+              <input class="form-input" type="number" id="log-hr" placeholder="148">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Effort</label>
+              <select class="form-select" id="log-effort">
+                <option value="" disabled selected>Select</option>
+                <option>Easy</option><option>Moderate</option><option>Hard</option><option>Max</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-textarea" id="log-notes" rows="3" placeholder="How did it feel? Anything to note?"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Claude API Key <span style="font-weight:400;color:var(--gray-400)">(for AI coaching)</span></label>
+            <input class="form-input" type="password" id="api-key" placeholder="sk-ant-... (optional)">
+            <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Get free at console.anthropic.com · Stored only on your device</div>
+          </div>
+        </div>
+        <button class="submit-btn" id="log-submit" onclick="submitLog()">Save session</button>
+      </div>
+
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item" onclick="showScreen('today')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><path d="M3 10l7-7 7 7"/><path d="M5 10v7h4v-3h2v3h4v-7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Today</span></div>
+      <div class="bnav-item active" onclick="showScreen('log')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6M7 10h6"/></svg><span class="bnav-label">Log</span></div>
+      <div class="bnav-item" onclick="showScreen('insights')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 3 4 2.5-4 2.5 2"/></svg><span class="bnav-label" style="color:var(--gray-400)">Insights</span></div>
+      <div class="bnav-item" onclick="showScreen('plan')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V2M13 4V2M3 9h14"/></svg><span class="bnav-label" style="color:var(--gray-400)">Plan</span></div>
+      <div class="bnav-item" onclick="showScreen('profile')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Me</span></div>
+    </div>
+  </div>
+
+  <!-- ── INSIGHTS SCREEN ── -->
+  <div class="screen" id="screen-insights">
+    <div class="top-nav">
+      <div class="nav-title">Insights</div>
+    </div>
+    <div class="scroll-area">
+
+      <div class="sec-head">Training load this week</div>
+      <div class="chart-card">
+        <div class="chart-title">Daily load score (TSS)</div>
+        <div id="load-chart">
+          <div class="load-row"><span class="load-day">Mon</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--green)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Tue</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--gray-200)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Wed</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--blue)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Thu</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--green)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Fri</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--gray-200)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Sat</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--amber)"></div></div><span class="load-num">0</span></div>
+          <div class="load-row"><span class="load-day">Sun</span><div class="load-track"><div class="load-fill" style="width:0%;background:var(--blue)"></div></div><span class="load-num">0</span></div>
+        </div>
+      </div>
+
+      <div class="sec-head">Fitness overview</div>
+      <div class="rings-row">
+        <div class="ring-card">
+          <svg width="56" height="56" viewBox="0 0 56 56" id="ring-fitness">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--gray-200)" stroke-width="6"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--green)" stroke-width="6" stroke-dasharray="0 138" stroke-dashoffset="34.5" stroke-linecap="round" id="ring-fitness-arc"/>
+            <text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="var(--black)" id="ring-fitness-val">0</text>
+          </svg>
+          <div class="ring-label">Fitness</div>
+          <div class="ring-val" style="color:var(--green-mid)" id="ring-fitness-sub">Building</div>
+        </div>
+        <div class="ring-card">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--gray-200)" stroke-width="6"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--blue)" stroke-width="6" stroke-dasharray="0 138" stroke-dashoffset="34.5" stroke-linecap="round" id="ring-fatigue-arc"/>
+            <text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="var(--black)" id="ring-fatigue-val">0</text>
+          </svg>
+          <div class="ring-label">Fatigue</div>
+          <div class="ring-val" style="color:var(--blue-dark)">Fresh</div>
+        </div>
+        <div class="ring-card">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--gray-200)" stroke-width="6"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke="var(--amber)" stroke-width="6" stroke-dasharray="0 138" stroke-dashoffset="34.5" stroke-linecap="round" id="ring-form-arc"/>
+            <text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="var(--black)" id="ring-form-val">0</text>
+          </svg>
+          <div class="ring-label">Form</div>
+          <div class="ring-val" style="color:var(--amber-dark)">Ready</div>
+        </div>
+      </div>
+
+      <div class="sec-head">30-day stats</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total distance</div><div class="stat-val" id="ins-dist">0<span class="stat-unit">km</span></div></div>
+        <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-val" id="ins-sess">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total time</div><div class="stat-val" id="ins-time">0<span class="stat-unit">h</span></div></div>
+        <div class="stat-card"><div class="stat-label">Avg duration</div><div class="stat-val" id="ins-avg">0<span class="stat-unit">min</span></div></div>
+      </div>
+
+      <div class="sec-head">AI insights</div>
+      <div id="insights-list">
+        <div class="insight ins-blue">
+          <div class="insight-tag">Getting started</div>
+          <div class="insight-text">Log your first session — your AI coach will start building insights after 3 sessions.</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item" onclick="showScreen('today')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><path d="M3 10l7-7 7 7"/><path d="M5 10v7h4v-3h2v3h4v-7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Today</span></div>
+      <div class="bnav-item" onclick="showScreen('log')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6M7 10h6"/></svg><span class="bnav-label" style="color:var(--gray-400)">Log</span></div>
+      <div class="bnav-item active" onclick="showScreen('insights')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 3 4 2.5-4 2.5 2"/></svg><span class="bnav-label">Insights</span></div>
+      <div class="bnav-item" onclick="showScreen('plan')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V2M13 4V2M3 9h14"/></svg><span class="bnav-label" style="color:var(--gray-400)">Plan</span></div>
+      <div class="bnav-item" onclick="showScreen('profile')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Me</span></div>
+    </div>
+  </div>
+
+  <!-- ── PLAN SCREEN ── -->
+  <div class="screen" id="screen-plan">
+    <div class="top-nav">
+      <div class="nav-title">Your plan</div>
+      <div class="week-badge">Week 1</div>
+    </div>
+    <div class="scroll-area">
+
+      <div class="coach-card" style="padding:10px 14px;margin-bottom:10px">
+        <div class="coach-text" style="font-size:12px" id="plan-note">Log your first few sessions and your plan will adapt to how you train.</div>
+      </div>
+
+      <div class="sec-head">This week</div>
+      <div id="plan-list">
+        <!-- Generated by JS -->
+      </div>
+
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item" onclick="showScreen('today')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><path d="M3 10l7-7 7 7"/><path d="M5 10v7h4v-3h2v3h4v-7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Today</span></div>
+      <div class="bnav-item" onclick="showScreen('log')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6M7 10h6"/></svg><span class="bnav-label" style="color:var(--gray-400)">Log</span></div>
+      <div class="bnav-item" onclick="showScreen('insights')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 3 4 2.5-4 2.5 2"/></svg><span class="bnav-label" style="color:var(--gray-400)">Insights</span></div>
+      <div class="bnav-item active" onclick="showScreen('plan')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V2M13 4V2M3 9h14"/></svg><span class="bnav-label">Plan</span></div>
+      <div class="bnav-item" onclick="showScreen('profile')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Me</span></div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE SCREEN ── -->
+  <div class="screen" id="screen-profile">
+    <div class="top-nav" style="background:var(--black)">
+      <div class="nav-logo" style="color:var(--white)">Tempo</div>
+      <div style="font-size:11px;color:var(--green);letter-spacing:0.04em">Just train.</div>
+    </div>
+    <div class="scroll-area" style="background:var(--gray-100)">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar-big">E</div>
+        <div>
+          <div class="profile-name" id="profile-name-big">Athlete</div>
+          <div class="profile-meta" id="profile-sport-big">Endurance sports</div>
+          <div class="profile-streak" id="profile-streak">0 sessions logged</div>
+        </div>
+      </div>
+
+      <div class="sec-head">All time</div>
+      <div class="yr-grid">
+        <div class="yr-card"><div class="yr-val" id="yr-km">0</div><div class="yr-lbl">km total</div></div>
+        <div class="yr-card"><div class="yr-val" id="yr-sess">0</div><div class="yr-lbl">sessions</div></div>
+        <div class="yr-card"><div class="yr-val" id="yr-hrs">0</div><div class="yr-lbl">hours</div></div>
+        <div class="yr-card"><div class="yr-val" id="yr-streak">0</div><div class="yr-lbl">week streak</div></div>
+      </div>
+
+      <div class="sec-head">Recent sessions</div>
+      <div id="profile-history">
+        <div style="font-size:13px;color:var(--gray-400);text-align:center;padding:20px 0">No sessions yet — just train.</div>
+      </div>
+
+      <div class="sec-head">Settings</div>
+      <div class="setting-row">
+        <span class="setting-label">Private profile</span>
+        <div class="toggle" onclick="this.classList.toggle('off')"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Monday AI review</span>
+        <div class="toggle" onclick="this.classList.toggle('off')"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Injury risk alerts</span>
+        <div class="toggle" onclick="this.classList.toggle('off')"></div>
+      </div>
+      <div class="setting-row" onclick="showApiKeySettings()" style="cursor:pointer">
+        <span class="setting-label">Claude API key</span>
+        <span class="setting-val" id="api-key-status">Not set</span>
+      </div>
+      <div class="setting-row" onclick="clearData()" style="cursor:pointer">
+        <span class="setting-label" style="color:var(--red)">Clear all data</span>
+        <span class="setting-val">Reset app</span>
+      </div>
+
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item" onclick="showScreen('today')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><path d="M3 10l7-7 7 7"/><path d="M5 10v7h4v-3h2v3h4v-7"/></svg><span class="bnav-label" style="color:var(--gray-400)">Today</span></div>
+      <div class="bnav-item" onclick="showScreen('log')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6M7 10h6"/></svg><span class="bnav-label" style="color:var(--gray-400)">Log</span></div>
+      <div class="bnav-item" onclick="showScreen('insights')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 3 4 2.5-4 2.5 2"/></svg><span class="bnav-label" style="color:var(--gray-400)">Insights</span></div>
+      <div class="bnav-item" onclick="showScreen('plan')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V2M13 4V2M3 9h14"/></svg><span class="bnav-label" style="color:var(--gray-400)">Plan</span></div>
+      <div class="bnav-item active" onclick="showScreen('profile')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span class="bnav-label">Me</span></div>
+    </div>
+  </div>
+
+  <!-- SESSION DETAIL MODAL -->
+  <div class="modal-overlay" id="session-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-title">Session detail</div>
+      <div class="stats-grid" id="modal-stats"></div>
+      <div class="modal-coach" id="modal-coach" style="display:none">
+        <div class="coach-hd">
+          <div class="coach-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4h4l-3.2 2.4 1.2 3.8L7 9l-3.5 2.2 1.2-3.8L1.5 5h4z" fill="#fff"/></svg></div>
+          <div><div class="coach-title">AI coaching debrief</div></div>
+        </div>
+        <div class="coach-text" id="modal-coaching-text"></div>
+      </div>
+      <div style="font-size:13px;color:#9FE1CB;padding:10px 0;display:none" id="modal-no-coaching">Add your Claude API key in settings to get AI coaching after every session.</div>
+      <button class="modal-close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const STATE = {
+  user: { name: 'Athlete', sport: '', goal: '', initials: 'A' },
+  workouts: [],
+  onboarded: false
+};
+
+function save() { try { localStorage.setItem('tempo_v1', JSON.stringify(STATE)); } catch(e){} }
+function load() {
+  try {
+    const d = localStorage.getItem('tempo_v1');
+    if (d) { const p = JSON.parse(d); Object.assign(STATE, p); }
+  } catch(e){}
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+load();
+setTodayDate();
+if (STATE.onboarded) {
+  document.getElementById('onboarding').style.display = 'none';
+  initApp();
+} else {
+  // Pre-fill if user data exists
+  if (STATE.user.name !== 'Athlete') {
+    document.getElementById('ob-name').value = STATE.user.name;
+    document.getElementById('ob-sport').value = STATE.user.sport || '';
+    document.getElementById('ob-goal').value = STATE.user.goal || '';
+  }
+}
+
+function setTodayDate() {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth()+1).padStart(2,'0');
+  const d = String(today.getDate()).padStart(2,'0');
+  const el = document.getElementById('log-date');
+  if (el) el.value = `${y}-${m}-${d}`;
+  const dd = document.getElementById('next-dd');
+  if (dd) dd.textContent = today.getDate();
+}
+
+function completeOnboarding() {
+  const name = document.getElementById('ob-name').value.trim() || 'Athlete';
+  const sport = document.getElementById('ob-sport').value || '';
+  const goal = document.getElementById('ob-goal').value.trim() || '';
+  STATE.user.name = name;
+  STATE.user.sport = sport;
+  STATE.user.goal = goal;
+  STATE.user.initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || 'A';
+  STATE.onboarded = true;
+  save();
+  document.getElementById('onboarding').style.display = 'none';
+  initApp();
+}
+
+function initApp() {
+  updateAvatars();
+  updateTodayStats();
+  updateInsights();
+  updatePlan();
+  updateProfile();
+  checkApiKey();
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  if (id === 'today') updateTodayStats();
+  if (id === 'insights') updateInsights();
+  if (id === 'profile') updateProfile();
+  if (id === 'plan') updatePlan();
+  if (id === 'log') {
+    document.getElementById('log-success').classList.remove('show');
+    document.getElementById('ai-loading').classList.remove('show');
+    document.getElementById('log-form-wrap').style.display = 'block';
+    setTodayDate();
+  }
+}
+
+// ── AVATARS ────────────────────────────────────────────────────────────────
+function updateAvatars() {
+  const ini = STATE.user.initials || 'A';
+  ['avatar-today','profile-avatar-big'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = ini;
+  });
+  const pn = document.getElementById('profile-name-big');
+  if (pn) pn.textContent = STATE.user.name;
+  const ps = document.getElementById('profile-sport-big');
+  if (ps) ps.textContent = STATE.user.sport || 'Endurance sports';
+}
+
+// ── DATE HELPERS ───────────────────────────────────────────────────────────
+function getWeekStart() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(now.setDate(diff));
+  monday.setHours(0,0,0,0);
+  return monday;
+}
+
+function isThisWeek(dateStr) {
+  const ws = getWeekStart();
+  const we = new Date(ws); we.setDate(ws.getDate()+7);
+  const d = new Date(dateStr);
+  return d >= ws && d < we;
+}
+
+function isLast30(dateStr) {
+  const d = new Date(dateStr);
+  const ago = new Date(); ago.setDate(ago.getDate()-30);
+  return d >= ago;
+}
+
+function getDayOfWeek(dateStr) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return days[new Date(dateStr).getDay()];
+}
+
+function getMonIndex(dateStr) {
+  const d = new Date(dateStr);
+  const day = d.getDay();
+  return day === 0 ? 6 : day - 1;
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function updateTodayStats() {
+  const week = STATE.workouts.filter(w => isThisWeek(w.date));
+  const totalDist = week.reduce((s,w) => s + (parseFloat(w.distance)||0), 0);
+  const totalMins = week.reduce((s,w) => s + (parseInt(w.duration)||0), 0);
+  const totalLoad = week.reduce((s,w) => s + (w.load||0), 0);
+
+  document.getElementById('stat-dist').innerHTML = totalDist.toFixed(1) + '<span class="stat-unit">km</span>';
+  document.getElementById('stat-sess').textContent = week.length;
+  document.getElementById('stat-time').innerHTML = totalMins + '<span class="stat-unit">min</span>';
+  const loadNorm = Math.min(100, Math.round(totalLoad / 5));
+  document.getElementById('stat-load').innerHTML = loadNorm + '<span class="stat-unit">/100</span>';
+  document.getElementById('stat-load-d').textContent = loadNorm < 30 ? 'Build more' : loadNorm < 70 ? 'Optimal zone' : 'Watch load';
+  document.getElementById('stat-sess-d').textContent = week.length === 1 ? '1 session' : week.length + ' sessions';
+
+  // Update chart
+  const byDay = [0,0,0,0,0,0,0];
+  const sportByDay = ['','','','','','',''];
+  week.forEach(w => {
+    const i = getMonIndex(w.date);
+    byDay[i] += (parseFloat(w.distance)||0) + (parseInt(w.duration)||0)/10;
+    sportByDay[i] = w.sport;
+  });
+  const max = Math.max(...byDay, 1);
+  const bars = document.querySelectorAll('#week-chart .chart-bar');
+  bars.forEach((bar, i) => {
+    const pct = Math.max(5, Math.round((byDay[i]/max)*100));
+    bar.style.height = pct + '%';
+    const s = sportByDay[i];
+    bar.style.background = s === 'Running' ? 'var(--green)' : s === 'Cycling' ? 'var(--blue)' : s === 'Hiking' ? 'var(--amber)' : byDay[i] > 0 ? 'var(--green)' : 'var(--gray-200)';
+  });
+
+  // Coach message
+  updateCoachMessage(week);
+}
+
+function updateCoachMessage(week) {
+  const el = document.getElementById('coach-message');
+  const gr = document.getElementById('coach-greeting');
+  const hour = new Date().getHours();
+  const timeGreet = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
+  const name = STATE.user.name.split(' ')[0];
+
+  if (week.length === 0 && STATE.workouts.length === 0) {
+    gr.textContent = `${timeGreet}, ${name}`;
+    el.innerHTML = `Welcome to Tempo. Log your first session and your AI coach will start coaching you immediately. <strong>Just train.</strong>`;
+    return;
+  }
+
+  const lastCoach = [...STATE.workouts].reverse().find(w => w.coaching);
+  if (lastCoach && lastCoach.coaching) {
+    gr.textContent = 'Latest coaching';
+    el.innerHTML = lastCoach.coaching;
+  } else if (week.length > 0) {
+    gr.textContent = `${timeGreet}, ${name}`;
+    el.innerHTML = `You've logged <strong>${week.length} session${week.length>1?'s':''}</strong> this week. Add your Claude API key in settings to unlock AI coaching after every session.`;
+  }
+}
+
+function showLastCoaching() {
+  const last = [...STATE.workouts].reverse().find(w => w.coaching);
+  if (last) showSessionModal(last);
+  else {
+    document.getElementById('coach-message').innerHTML = 'No coaching messages yet. Add your Claude API key in Profile settings, then log a session.';
+  }
+}
+
+// ── LOG SUBMIT ─────────────────────────────────────────────────────────────
+async function submitLog() {
+  const sport = document.getElementById('log-sport').value;
+  const date = document.getElementById('log-date').value;
+  const duration = document.getElementById('log-duration').value;
+
+  if (!sport || !date || !duration) {
+    alert('Please fill in Sport, Date, and Duration at minimum.');
+    return;
+  }
+
+  const distance = document.getElementById('log-distance').value;
+  const hr = document.getElementById('log-hr').value;
+  const effort = document.getElementById('log-effort').value;
+  const notes = document.getElementById('log-notes').value;
+  const apiKey = document.getElementById('api-key').value.trim();
+
+  // Save API key if provided
+  if (apiKey) {
+    localStorage.setItem('tempo_api_key', apiKey);
+    document.getElementById('api-key-status').textContent = 'Set';
+  }
+
+  // Calculate load score
+  const effortMap = { Easy: 0.6, Moderate: 1.0, Hard: 1.4, Max: 1.8 };
+  const effortMult = effortMap[effort] || 1.0;
+  const load = Math.round(parseInt(duration) * effortMult);
+
+  const workout = {
+    id: Date.now(),
+    sport, date, duration: parseInt(duration),
+    distance: parseFloat(distance) || 0,
+    hr: parseInt(hr) || 0,
+    effort, notes, load,
+    coaching: null
+  };
+
+  STATE.workouts.push(workout);
+  save();
+
+  // Hide form, show loading
+  document.getElementById('log-form-wrap').style.display = 'none';
+
+  const savedKey = localStorage.getItem('tempo_api_key') || apiKey;
+  if (savedKey) {
+    document.getElementById('ai-loading').classList.add('show');
+    const coaching = await getAICoaching(workout, savedKey);
+    document.getElementById('ai-loading').classList.remove('show');
+    if (coaching) {
+      workout.coaching = coaching;
+      STATE.workouts[STATE.workouts.length-1].coaching = coaching;
+      save();
+    }
+  }
+
+  // Show success
+  const success = document.getElementById('log-success');
+  const sub = document.getElementById('success-sub');
+  success.classList.add('show');
+  if (workout.coaching) {
+    sub.textContent = 'Your AI coaching debrief is ready — tap "Last debrief" on Today.';
+  } else {
+    sub.textContent = 'Session saved. Add your Claude API key in Profile to unlock AI coaching.';
+  }
+
+  // Reset form
+  document.getElementById('log-sport').value = '';
+  document.getElementById('log-duration').value = '';
+  document.getElementById('log-distance').value = '';
+  document.getElementById('log-hr').value = '';
+  document.getElementById('log-effort').value = '';
+  document.getElementById('log-notes').value = '';
+  document.getElementById('api-key').value = '';
+  setTodayDate();
+
+  updateTodayStats();
+  updateInsights();
+  updateProfile();
+  generatePlan();
+}
+
+// ── AI COACHING ────────────────────────────────────────────────────────────
+async function getAICoaching(workout, apiKey) {
+  const prevWorkouts = STATE.workouts.slice(-5).map(w =>
+    `${w.sport}, ${w.duration}min, ${w.distance}km, effort: ${w.effort}`
+  ).join(' | ');
+
+  const prompt = `You are Tempo, a personal AI training coach for endurance athletes. Be specific, practical, warm, and direct. Keep your response to 3-4 sentences maximum — like a voice note from a coach, not a report.
+
+Athlete: ${STATE.user.name}, main sport: ${STATE.user.sport || workout.sport}, goal: ${STATE.user.goal || 'improve fitness'}
+
+Just completed: ${workout.sport}, ${workout.duration} mins${workout.distance ? ', ' + workout.distance + 'km' : ''}${workout.hr ? ', avg HR ' + workout.hr + 'bpm' : ''}, perceived effort: ${workout.effort || 'not specified'}${workout.notes ? ', notes: ' + workout.notes : ''}
+
+Recent sessions: ${prevWorkouts || 'This is their first session'}
+
+Give one specific insight about THIS session and one concrete action for their NEXT session. Use their name once. Be encouraging but honest.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await response.json();
+    if (data.content && data.content[0]) return data.content[0].text;
+    return null;
+  } catch(e) {
+    console.log('API error:', e);
+    return null;
+  }
+}
+
+// ── INSIGHTS ───────────────────────────────────────────────────────────────
+function updateInsights() {
+  const all = STATE.workouts;
+  const last30 = all.filter(w => isLast30(w.date));
+  const week = all.filter(w => isThisWeek(w.date));
+
+  // Update 30-day stats
+  const totalDist = last30.reduce((s,w) => s+(parseFloat(w.distance)||0),0);
+  const totalMins = last30.reduce((s,w) => s+(parseInt(w.duration)||0),0);
+  document.getElementById('ins-dist').innerHTML = totalDist.toFixed(1)+'<span class="stat-unit">km</span>';
+  document.getElementById('ins-sess').textContent = last30.length;
+  document.getElementById('ins-time').innerHTML = (totalMins/60).toFixed(1)+'<span class="stat-unit">h</span>';
+  document.getElementById('ins-avg').innerHTML = (last30.length ? Math.round(totalMins/last30.length) : 0)+'<span class="stat-unit">min</span>';
+
+  // Load chart
+  const weekLoad = [0,0,0,0,0,0,0];
+  week.forEach(w => { weekLoad[getMonIndex(w.date)] += (w.load||0); });
+  const maxLoad = Math.max(...weekLoad, 1);
+  const loadRows = document.querySelectorAll('#load-chart .load-row');
+  loadRows.forEach((row, i) => {
+    const fill = row.querySelector('.load-fill');
+    const num = row.querySelector('.load-num');
+    fill.style.width = Math.round((weekLoad[i]/maxLoad)*100)+'%';
+    num.textContent = weekLoad[i];
+  });
+
+  // Rings
+  const fitness = Math.min(100, all.length * 8);
+  const fatigue = Math.min(100, week.reduce((s,w)=>s+(w.load||0),0) / 5);
+  const form = Math.max(0, fitness - fatigue * 0.3);
+  updateRing('fitness', fitness);
+  updateRing('fatigue', fatigue);
+  updateRing('form', form);
+  document.getElementById('ring-fitness-sub').textContent = fitness < 30 ? 'Building' : fitness < 60 ? 'Progressing' : 'Strong';
+
+  // AI Insights
+  const insEl = document.getElementById('insights-list');
+  if (all.length === 0) return;
+
+  const insights = [];
+  if (all.length >= 3) {
+    const recentLoad = week.reduce((s,w)=>s+(w.load||0),0);
+    if (recentLoad > 300) insights.push({type:'amber',tag:'Load alert',text:`Your training load this week is high. Make sure tomorrow has easy or rest in it — your body adapts during recovery, not during the session.`});
+    else if (all.length >= 5) insights.push({type:'green',tag:'Consistency',text:`<strong>${all.length} sessions logged.</strong> Consistency is the single biggest predictor of improvement. Keep showing up.`});
+  }
+  const sports = [...new Set(all.map(w=>w.sport))];
+  if (sports.length > 1) insights.push({type:'blue',tag:'Cross training',text:`You're training across ${sports.join(', ')}. Cross-training reduces injury risk and builds overall fitness faster than single-sport training.`});
+  if (all.length > 0 && !all.some(w=>w.coaching)) insights.push({type:'blue',tag:'Unlock AI coaching',text:`Add your Claude API key in Profile settings to get a personalised coaching message after every single session.`});
+  const lastCoach = [...all].reverse().find(w=>w.coaching);
+  if (lastCoach) insights.push({type:'green',tag:'Latest coaching',text:lastCoach.coaching.substring(0,120)+'...'});
+
+  if (insights.length === 0) insights.push({type:'green',tag:'Keep going',text:`You've logged ${all.length} session${all.length>1?'s':''}. Add more sessions and insights will appear here automatically.`});
+
+  insEl.innerHTML = insights.map(i => `<div class="insight ins-${i.type}"><div class="insight-tag">${i.tag}</div><div class="insight-text">${i.text}</div></div>`).join('');
+}
+
+function updateRing(name, value) {
+  const arc = document.getElementById('ring-'+name+'-arc');
+  const val = document.getElementById('ring-'+name+'-val');
+  if (!arc || !val) return;
+  const circumference = 138;
+  const filled = Math.round((value/100) * circumference);
+  arc.setAttribute('stroke-dasharray', filled+' '+(circumference-filled));
+  val.textContent = Math.round(value);
+}
+
+// ── PLAN ───────────────────────────────────────────────────────────────────
+function generatePlan() {
+  const sport = STATE.user.sport || (STATE.workouts[0] && STATE.workouts[0].sport) || 'Running';
+  const today = new Date();
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dates = [];
+  const ws = getWeekStart();
+  for (let i=0;i<7;i++) { const d = new Date(ws); d.setDate(ws.getDate()+i); dates.push(d); }
+
+  const plans = {
+    Running: ['Easy run — zone 2, 40 min','Rest or walk','Threshold intervals — 4×8 min','Easy run — 30 min','Rest','Long run — 60 min steady','Active recovery'],
+    Cycling: ['Easy ride — zone 2, 45 min','Rest','Tempo ride — 50 min','Easy spin — 30 min','Rest','Long ride — 90 min','Active recovery'],
+    Hiking: ['Easy hike — 60 min','Rest','Hill walk — 45 min','Easy walk — 30 min','Rest','Long hike — 2hrs','Stretch & recover'],
+    Triathlon: ['Easy run — 30 min','Easy swim — 30 min','Bike intervals','Rest','Easy run — 25 min','Long ride — 90 min','Easy swim + run'],
+    Swimming: ['Easy swim — 30 min','Drill session — 40 min','Rest','Interval swim — 45 min','Easy swim — 20 min','Long swim — 60 min','Rest'],
+  };
+  const weekPlan = plans[sport] || plans.Running;
+  const intensities = ['Easy','Moderate','Key session','Easy','Rest','Moderate','Rest'];
+  const badges = ['badge-easy','badge-ride','badge-key','badge-easy','badge-rest','badge-ride','badge-rest'];
+
+  STATE.plan = weekPlan.map((session, i) => ({
+    date: dates[i],
+    day: days[i],
+    session,
+    intensity: intensities[i],
+    badge: badges[i],
+    completed: false
+  }));
+  save();
+  updatePlan();
+}
+
+function updatePlan() {
+  if (!STATE.plan || STATE.plan.length === 0) generatePlan();
+  const container = document.getElementById('plan-list');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayDay = today.getDay();
+  const monIdx = todayDay === 0 ? 6 : todayDay - 1;
+
+  container.innerHTML = STATE.plan.map((p, i) => {
+    const d = new Date(p.date);
+    const isToday = i === monIdx;
+    const done = p.completed;
+    return `<div class="plan-item${isToday?' today':''}${done?' done':''}" onclick="togglePlanDone(${i})">
+      <div class="plan-date"><div class="plan-dd">${d.getDate()}</div><div class="plan-dw">${p.day.slice(0,3).toUpperCase()}</div></div>
+      <div class="plan-info">
+        <div class="plan-name">${done ? '✓ ' : ''}${p.session}</div>
+        <div class="plan-detail">${p.intensity}${isToday ? ' · Today' : ''}</div>
+      </div>
+      <div class="plan-badge ${done ? 'badge-done' : p.badge}">${done ? 'Done' : p.intensity}</div>
+    </div>`;
+  }).join('');
+
+  // Update plan note
+  const completed = (STATE.plan || []).filter(p=>p.completed).length;
+  const noteEl = document.getElementById('plan-note');
+  if (noteEl) {
+    if (completed === 0) noteEl.textContent = 'Tap any session to mark it done. Your plan adapts as you train.';
+    else if (completed < 3) noteEl.innerHTML = `<strong>${completed} session${completed>1?'s':''} done</strong> this week. Keep the momentum going.`;
+    else noteEl.innerHTML = `<strong>${completed} sessions done</strong> — excellent week. Just train.`;
+  }
+}
+
+function togglePlanDone(i) {
+  if (!STATE.plan) return;
+  STATE.plan[i].completed = !STATE.plan[i].completed;
+  save();
+  updatePlan();
+}
+
+// ── PROFILE ────────────────────────────────────────────────────────────────
+function updateProfile() {
+  updateAvatars();
+  const all = STATE.workouts;
+  const totalKm = all.reduce((s,w)=>s+(parseFloat(w.distance)||0),0);
+  const totalMins = all.reduce((s,w)=>s+(parseInt(w.duration)||0),0);
+  document.getElementById('yr-km').textContent = totalKm.toFixed(0);
+  document.getElementById('yr-sess').textContent = all.length;
+  document.getElementById('yr-hrs').textContent = (totalMins/60).toFixed(1);
+  document.getElementById('yr-streak').textContent = '—';
+  document.getElementById('profile-streak').textContent = all.length + ' session' + (all.length!==1?'s':'') + ' logged';
+
+  // Recent sessions
+  const histEl = document.getElementById('profile-history');
+  if (all.length === 0) {
+    histEl.innerHTML = '<div style="font-size:13px;color:var(--gray-400);text-align:center;padding:20px 0">No sessions yet — just train.</div>';
+    return;
+  }
+  const recent = [...all].reverse().slice(0, 8);
+  const sportColors = { Running:'var(--green-light)', Cycling:'var(--blue-light)', Hiking:'var(--amber-light)', Swimming:'var(--blue-light)', Other:'var(--gray-100)' };
+  histEl.innerHTML = recent.map(w => `
+    <div class="act-item" onclick="showSessionModal(${JSON.stringify(w).replace(/"/g,'&quot;')})">
+      <div class="act-icon" style="background:${sportColors[w.sport]||'var(--gray-100)'}">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="${w.sport==='Cycling'?'#185FA5':'#0F6E56'}" stroke-width="1.3" stroke-linecap="round"><path d="M3 13c1.5-3 3-5 4.5-5.5S11 8 13 7s2-3 2-3"/></svg>
+      </div>
+      <div class="act-info">
+        <div class="act-name">${w.sport}</div>
+        <div class="act-meta">${formatDate(w.date)} · ${w.effort||'—'}</div>
+      </div>
+      <div class="act-right">
+        <div class="act-dist">${w.distance||'—'}<span style="font-size:11px;color:var(--gray-400);font-weight:400">${w.distance?'km':''}</span></div>
+        <div class="act-time">${w.duration} min</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── SESSION MODAL ──────────────────────────────────────────────────────────
+function showSessionModal(w) {
+  if (typeof w === 'string') w = JSON.parse(w);
+  document.getElementById('modal-title').textContent = w.sport + ' · ' + formatDate(w.date);
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-val">${w.duration}<span class="stat-unit">min</span></div></div>
+    <div class="stat-card"><div class="stat-label">Distance</div><div class="stat-val">${w.distance||'—'}<span class="stat-unit">${w.distance?'km':''}</span></div></div>
+    <div class="stat-card"><div class="stat-label">Avg HR</div><div class="stat-val">${w.hr||'—'}<span class="stat-unit">${w.hr?'bpm':''}</span></div></div>
+    <div class="stat-card"><div class="stat-label">Effort</div><div class="stat-val" style="font-size:16px">${w.effort||'—'}</div></div>`;
+  const coachEl = document.getElementById('modal-coach');
+  const noCoachEl = document.getElementById('modal-no-coaching');
+  if (w.coaching) {
+    coachEl.style.display = 'block';
+    noCoachEl.style.display = 'none';
+    document.getElementById('modal-coaching-text').innerHTML = w.coaching;
+  } else {
+    coachEl.style.display = 'none';
+    noCoachEl.style.display = 'block';
+  }
+  document.getElementById('session-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('session-modal').classList.remove('show');
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+function checkApiKey() {
+  const key = localStorage.getItem('tempo_api_key');
+  const el = document.getElementById('api-key-status');
+  if (el) el.textContent = key ? 'Set ✓' : 'Not set';
+}
+
+function showApiKeySettings() {
+  const current = localStorage.getItem('tempo_api_key') || '';
+  const key = prompt('Paste your Claude API key (from console.anthropic.com):\n\nIt starts with sk-ant-\nIt is stored only on your device.', current);
+  if (key !== null) {
+    if (key.trim()) {
+      localStorage.setItem('tempo_api_key', key.trim());
+      document.getElementById('api-key-status').textContent = 'Set ✓';
+      alert('API key saved. Your next session will get AI coaching.');
+    } else {
+      localStorage.removeItem('tempo_api_key');
+      document.getElementById('api-key-status').textContent = 'Not set';
+    }
+  }
+}
+
+function clearData() {
+  if (confirm('Delete all your Tempo data? This cannot be undone.')) {
+    localStorage.removeItem('tempo_v1');
+    localStorage.removeItem('tempo_api_key');
+    location.reload();
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('session-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Generate initial plan
+if (STATE.onboarded) generatePlan();
+</script>
+</body>
+</html>
